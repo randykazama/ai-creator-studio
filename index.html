@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AI Creator Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#eef3ff;font-family:Arial,sans-serif}
+header{padding:22px 17px;background:#121e31;border-bottom:1px solid #29364b}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#aab8cc;font-size:13px}
+main{max-width:850px;margin:auto;padding:15px}
+.panel{background:#142137;border:1px solid #293b55;border-radius:16px;padding:15px;margin-bottom:15px}
+h2{font-size:17px;margin:0 0 12px}
+.office{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.worker{background:#1b2b44;border:1px solid #354967;border-radius:13px;padding:12px;text-align:center}
+.avatar{font-size:39px;display:block;animation:work 1.7s infinite ease-in-out}
+.worker:nth-child(even) .avatar{animation-delay:.5s}
+@keyframes work{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.worker strong{display:block;font-size:13px;margin:7px 0 4px}
+.worker small{color:#a9bad1;font-size:11px}
+.status{display:block;color:#7de6a1;font-size:11px;margin-top:8px}
+button{border:0;border-radius:10px;background:#2878e8;color:white;padding:12px 14px;font-weight:bold;font-size:13px;cursor:pointer;margin:4px 3px 4px 0}
+button.secondary{background:#34465f}
+button.green{background:#16834c}
+input,textarea,select{width:100%;background:#0e192a;color:white;border:1px solid #3a4d68;border-radius:10px;padding:12px;margin:6px 0 10px;font:inherit}
+textarea{min-height:115px;resize:vertical;line-height:1.5}
+.idea{padding:12px;border:1px solid #3a4d68;border-radius:10px;margin:8px 0;background:#102039;cursor:pointer}
+.idea.selected{border:2px solid #54a2ff;background:#183253}
+.muted{color:#aab8cc;font-size:12px;line-height:1.5}
+.scene{border-left:3px solid #48a0ff;padding:10px 12px;margin:10px 0;background:#102039;border-radius:0 9px 9px 0}
+footer{text-align:center;color:#8293aa;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 AI Creator Studio</h1>
+<p>Kantor virtual produksi Facebook Reels</p>
+</header>
+<main>
+<section class="panel">
+<h2>🏢 Kantor virtual — Tim AI</h2>
+<p class="muted">Lima karyawan siap membantu proses produksi konten.</p>
+<div class="office">
+<div class="worker"><span class="avatar">👨‍💼</span><strong>Director AI</strong><small>Ide dan konsep konten</small><span class="status">● Siap bekerja</span></div>
+<div class="worker"><span class="avatar">👩‍💻</span><strong>Writer AI</strong><small>Penulis naskah</small><span class="status">● Siap bekerja</span></div>
+<div class="worker"><span class="avatar">🎙️</span><strong>Narrator AI</strong><small>Narasi dan suara</small><span class="status">● Siap bekerja</span></div>
+<div class="worker"><span class="avatar">🎞️</span><strong>Editor AI</strong><small>Storyboard dan arahan video</small><span class="status">● Siap bekerja</span></div>
+<div class="worker"><span class="avatar">📱</span><strong>Facebook Manager</strong><small>Caption dan publikasi</small><span class="status">● Siap bekerja</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>💡 1. Director AI — Ide konten</h2>
+<label class="muted">Topik konten yang ingin dibuat</label>
+<input id="topic" placeholder="Contoh: fakta menarik tentang alam">
+<button onclick="makeIdeas()">Buat 3 ide konten</button>
+<div id="ideas"></div>
+</section>
+
+<section class="panel">
+<h2>✍️ 2. Writer AI — Naskah Reels</h2>
+<p class="muted">Pilih ide di atas, kemudian buat naskah berdurasi sekitar 30–60 detik.</p>
+<button onclick="makeScript()">Buat naskah</button>
+<textarea id="script" placeholder="Naskah akan muncul di sini..."></textarea>
+<button class="secondary" onclick="copyText('script')">Salin naskah</button>
+</section>
+
+<section class="panel">
+<h2>🎙️ 3. Narrator AI — Suara narasi</h2>
+<p class="muted">Gunakan suara yang tersedia di iPhone. Pilihan suara tergantung pengaturan perangkat.</p>
+<select id="voice"><option value="">Suara bawaan iPhone</option></select>
+<button class="green" onclick="speak()">▶ Dengarkan narasi</button>
+<button class="secondary" onclick="stopSpeak()">■ Berhenti</button>
+</section>
+
+<section class="panel">
+<h2>🎞️ 4. Editor AI — Storyboard</h2>
+<button onclick="makeStoryboard()">Buat storyboard</button>
+<div id="storyboard" class="muted">Storyboard akan muncul di sini.</div>
+</section>
+
+<section class="panel">
+<h2>📱 5. Facebook Manager — Publikasi</h2>
+<label class="muted">Caption Facebook</label>
+<textarea id="caption" placeholder="Caption akan muncul di sini..."></textarea>
+<button onclick="makeCaption()">Buat caption</button>
+<button class="secondary" onclick="copyText('caption')">Salin caption</button>
+<p class="muted">Periksa fakta, hak cipta visual dan musik, serta kualitas video sebelum mengunggah ke Facebook.</p>
+</section>
+</main>
+<footer>AI Creator Studio • Versi awal • Dibuat untuk layar iPhone</footer>
+
+<script>
+let selectedIdea="";
+const ideasBox=document.getElementById("ideas");
+function makeIdeas(){
+ const topic=document.getElementById("topic").value.trim()||"fakta menarik";
+ const list=[
+ "3 hal menarik tentang "+topic,
+ "Kesalahan yang sering dilakukan saat membahas "+topic,
+ "Fakta sederhana tentang "+topic+" yang jarang diperhatikan"
+ ];
+ ideasBox.innerHTML="";
+ list.forEach((idea,i)=>{
+  const el=document.createElement("div");
+  el.className="idea";
+  el.textContent=(i+1)+". "+idea;
+  el.onclick=()=>{
+   selectedIdea=idea;
+   document.querySelectorAll(".idea").forEach(x=>x.classList.remove("selected"));
+   el.classList.add("selected");
+  };
+  ideasBox.appendChild(el);
+ });
+}
+function makeScript(){
+ if(!selectedIdea){alert("Pilih salah satu ide konten terlebih dahulu.");return;}
+ document.getElementById("script").value=
+ "HOOK (0–3 detik):\nPernahkah kamu memperhatikan hal ini?\n\n"+
+ "ISI:\nHari ini kita membahas "+selectedIdea+".\n"+
+ "Ada beberapa hal yang menarik untuk diketahui. Pertama, perhatikan informasi dasarnya. "+
+ "Kedua, cari tahu bagaimana hal ini bisa terjadi. Ketiga, pastikan kita memeriksa sumber informasi sebelum mempercayainya.\n\n"+
+ "PENUTUP:\nBagaimana menurut kamu? Tulis pendapatmu di kolom komentar dan ikuti halaman ini untuk konten berikutnya.";
+}
+function speak(){
+ const text=document.getElementById("script").value.trim();
+ if(!text){alert("Buat atau tulis naskah terlebih dahulu.");return;}
+ if(!("speechSynthesis" in window)){alert("Fitur suara tidak didukung browser ini.");return;}
+ speechSynthesis.cancel();
+ const utter=new SpeechSynthesisUtterance(text);
+ utter.lang="id-ID";utter.rate=0.88;utter.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const selected=document.getElementById("voice").value;
+ if(selected){const v=voices.find(x=>x.name===selected);if(v)utter.voice=v;}
+ speechSynthesis.speak(utter);
+}
+function stopSpeak(){if("speechSynthesis" in window)speechSynthesis.cancel();}
+function makeStoryboard(){
+ const text=document.getElementById("script").value.trim();
+ if(!text){alert("Buat naskah terlebih dahulu.");return;}
+ const scenes=[
+ ["Adegan 1 • Hook","Tampilkan objek atau wajah pembicara. Teks besar yang menarik perhatian.","0–3 detik"],
+ ["Adegan 2 • Pengenalan","Tampilkan visual yang sesuai dengan topik dan judul singkat.","3–12 detik"],
+ ["Adegan 3 • Isi","Gunakan 2–3 klip pendukung. Tambahkan subtitle yang mudah dibaca.","12–40 detik"],
+ ["Adegan 4 • Penutup","Tampilkan pertanyaan untuk penonton dan ajakan berkomentar.","40–60 detik"]
+ ];
+ const box=document.getElementById("storyboard");box.innerHTML="";
+ scenes.forEach(s=>{
+  const el=document.createElement("div");el.className="scene";
+  const b=document.createElement("strong");b.textContent=s[0];
+  const p=document.createElement("p");p.textContent=s[1];
+  const sm=document.createElement("small");sm.textContent=s[2];
+  el.append(b,p,sm);box.appendChild(el);
+ });
+}
+function makeCaption(){
+ const idea=selectedIdea||document.getElementById("topic").value||"Konten hari ini";
+ document.getElementById("caption").value=
+ "Yuk, kenali lebih jauh tentang "+idea+"! 👀\n\n"+
+ "Apa pendapat kamu? Bagikan di kolom komentar.\n\n"+
+ "#FacebookReels #KontenMenarik #InfoHariIni";
+}
+function copyText(id){
+ const el=document.getElementById(id);
+ if(!el.value){alert("Belum ada teks untuk disalin.");return;}
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(el.value).then(()=>alert("Teks berhasil disalin."));
+ }else{el.select();alert("Tekan Salin pada keyboard iPhone.");}
+}
+function loadVoices(){
+ if(!("speechSynthesis" in window))return;
+ const select=document.getElementById("voice");
+ speechSynthesis.getVoices().forEach(v=>{
+  if(v.lang.toLowerCase().startsWith("id")){
+   const opt=document.createElement("option");opt.value=v.name;opt.textContent=v.name;select.appendChild(opt);
+  }
+ });
+}
+if("speechSynthesis" in window){
+ loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
+}
+</script>
+</body>
+</html>
